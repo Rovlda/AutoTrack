@@ -316,3 +316,15 @@ curl -s -w '   -> %{http_code}\n' -X DELETE http://localhost:3001/interventii/4
 Expected codes: 200, 201, 400, 404, 204.
 
 From `frontend/`, json-server, the `api` script and `db.json` were removed.
+
+## Stage 9 Checklist
+
+| ID | Requirement | Where (permalink) | How to check |
+|---|---|---|---|
+| S9-R1 | npm run dev in backend/ starts the API on 3001 | [backend/package.json](https://github.com/Rovlda/AutoTrack/blob/fd46630e1171f1e4d5add252b4c435198716bc62/backend/package.json#L7-L10), [server.js](https://github.com/Rovlda/AutoTrack/blob/fd46630e1171f1e4d5add252b4c435198716bc62/backend/src/server.js#L3-L7) | run it, open /health |
+| S9-R2 | all five routes answer with the right codes | [routes/interventii.js#L35-L90](https://github.com/Rovlda/AutoTrack/blob/fd46630e1171f1e4d5add252b4c435198716bc62/backend/src/routes/interventii.js#L35-L90) | curl commands from README |
+| S9-R3 | invalid data returns 400 with a clear message | [validation.js#L23-L65](https://github.com/Rovlda/AutoTrack/blob/fd46630e1171f1e4d5add252b4c435198716bc62/backend/src/validation.js#L23-L65), [routes/interventii.js#L62-L70](https://github.com/Rovlda/AutoTrack/blob/fd46630e1171f1e4d5add252b4c435198716bc62/backend/src/routes/interventii.js#L62-L70) | POST with empty title |
+| S9-R4 | React app works with json-server removed | [frontend/package.json](https://github.com/Rovlda/AutoTrack/blob/fd46630e1171f1e4d5add252b4c435198716bc62/frontend/package.json#L6-L12), [api.js#L9-L14](https://github.com/Rovlda/AutoTrack/blob/fd46630e1171f1e4d5add252b4c435198716bc62/frontend/src/api.js#L9-L14) | stop everything but backend |
+| S9-R5 | no CORS errors in the browser console | [app.js#L7-L9 (cors)](https://github.com/Rovlda/AutoTrack/blob/fd46630e1171f1e4d5add252b4c435198716bc62/backend/src/app.js#L7-L9) | open console |
+| S9-R6 | README Stage 9 section + AI log | [README.md](https://github.com/Rovlda/AutoTrack/blob/fd46630e1171f1e4d5add252b4c435198716bc62/README.md#stage-9-own-backend), [ai-log/etapa-09.md](https://github.com/Rovlda/AutoTrack/blob/fd46630e1171f1e4d5add252b4c435198716bc62/ai-log/etapa-09.md) | read |
+| S9-R7 | commit "Stage 9" pushed | [Stage 9 commit](https://github.com/Rovlda/AutoTrack/commit/fd46630e1171f1e4d5add252b4c435198716bc62) | commit history |
