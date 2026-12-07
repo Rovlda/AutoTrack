@@ -388,3 +388,17 @@ curl -s -w ' -> %{http_code}\n' -X POST http://localhost:3001/interventii \
 ```
 Expected: the JOIN shows the system names (and NULL for the item without a system),
 then 400 for system 99 and 201 for the title with SQL in it.
+
+## Stage 10 Checklist
+
+| ID | Requirement | Where (permalink) | How to check |
+|---|---|---|---|
+| S10-R1 | three tables with primary and foreign keys | [database/schema.sql#L18-L45](https://github.com/Rovlda/AutoTrack/blob/89f94e6280446412b3bd568b1290e99d60062a5b/database/schema.sql#L18-L45) | read |
+| S10-R2 | data survives server and container restart | [docker-compose.yml (volume)](https://github.com/Rovlda/AutoTrack/blob/89f94e6280446412b3bd568b1290e99d60062a5b/docker-compose.yml#L17-L30) | restart, refresh |
+| S10-R3 | list shows the system name via JOIN | [routes/interventii.js#L11-L16 (SELECT_INTERVENTIE)](https://github.com/Rovlda/AutoTrack/blob/89f94e6280446412b3bd568b1290e99d60062a5b/backend/src/routes/interventii.js#L11-L16) | open the list |
+| S10-R4 | add, edit, toggle, delete from the UI | [InterventieDetaliuPage.jsx#L39-L57](https://github.com/Rovlda/AutoTrack/blob/89f94e6280446412b3bd568b1290e99d60062a5b/frontend/src/pages/InterventieDetaliuPage.jsx#L39-L57), [InterventiiPage.jsx#L46-L80](https://github.com/Rovlda/AutoTrack/blob/89f94e6280446412b3bd568b1290e99d60062a5b/frontend/src/pages/InterventiiPage.jsx#L46-L80) | try each |
+| S10-R5 | no SQL built from client values | [routes/interventii.js](https://github.com/Rovlda/AutoTrack/blob/89f94e6280446412b3bd568b1290e99d60062a5b/backend/src/routes/interventii.js) (all queries use ?) | search for ${ in queries |
+| S10-R6 | .env not on GitHub, app user is not root | [.gitignore](https://github.com/Rovlda/AutoTrack/blob/89f94e6280446412b3bd568b1290e99d60062a5b/.gitignore), [backend/.env.example](https://github.com/Rovlda/AutoTrack/blob/89f94e6280446412b3bd568b1290e99d60062a5b/backend/.env.example#L6) | repo file list |
+| S10-R7 | compose up starts the DB, down -v resets it | [docker-compose.yml](https://github.com/Rovlda/AutoTrack/blob/89f94e6280446412b3bd568b1290e99d60062a5b/docker-compose.yml) | run both |
+| S10-R8 | README Stage 10 section + AI log | [README.md](https://github.com/Rovlda/AutoTrack/blob/89f94e6280446412b3bd568b1290e99d60062a5b/README.md#stage-10-mariadb-and-full-crud), [ai-log/etapa-10.md](https://github.com/Rovlda/AutoTrack/blob/89f94e6280446412b3bd568b1290e99d60062a5b/ai-log/etapa-10.md) | read |
+| S10-R9 | commit "Stage 10" pushed | [Stage 10 commit](https://github.com/Rovlda/AutoTrack/commit/89f94e6280446412b3bd568b1290e99d60062a5b) | commit history |
