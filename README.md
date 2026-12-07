@@ -460,3 +460,17 @@ curl -X DELETE -H "Authorization: Bearer $TOKEN" localhost:3001/interventii/4   
 docker compose exec db mariadb -u autotrack -p autotrack -t \
   -e "SELECT id, email, parola_hash FROM users"
 ```
+
+## Stage 11 Checklist
+
+| ID | Requirement | Where (permalink) | How to check |
+|---|---|---|---|
+| S11-R1 | register creates an account; password stored only as a bcrypt hash | [routes/auth.js#L29-L61](https://github.com/Rovlda/AutoTrack/blob/050d4fd127687f8ee5ac3fe727cb49f148aba546/backend/src/routes/auth.js#L29-L61) | SELECT parola_hash FROM users |
+| S11-R2 | wrong login returns 401 with a message that does not say what was wrong | [routes/auth.js#L64-L81](https://github.com/Rovlda/AutoTrack/blob/050d4fd127687f8ee5ac3fe727cb49f148aba546/backend/src/routes/auth.js#L64-L81) | wrong password, unknown email |
+| S11-R3 | protected route returns 401 without token | [app.js#L24](https://github.com/Rovlda/AutoTrack/blob/050d4fd127687f8ee5ac3fe727cb49f148aba546/backend/src/app.js#L24), [middleware/auth.js](https://github.com/Rovlda/AutoTrack/blob/050d4fd127687f8ee5ac3fe727cb49f148aba546/backend/src/middleware/auth.js#L4-L20) | curl without header |
+| S11-R4 | two users see different lists | [routes/interventii.js](https://github.com/Rovlda/AutoTrack/blob/050d4fd127687f8ee5ac3fe727cb49f148aba546/backend/src/routes/interventii.js#L46-L53) (req.user.id) | log in as Ana, then Bogdan |
+| S11-R5 | another user's item gives 404 on read, update and delete | [routes/interventii.js#L32-L44](https://github.com/Rovlda/AutoTrack/blob/050d4fd127687f8ee5ac3fe727cb49f148aba546/backend/src/routes/interventii.js#L32-L44) (loadInterventie) | curl with Ana's token on Bogdan's id |
+| S11-R6 | user_id comes only from req.user.id | [routes/interventii.js](https://github.com/Rovlda/AutoTrack/blob/050d4fd127687f8ee5ac3fe727cb49f148aba546/backend/src/routes/interventii.js) | search for DEMO_USER_ID, req.body.user_id |
+| S11-R7 | refresh keeps the session, logout closes it | [AuthContext.jsx#L11-L25](https://github.com/Rovlda/AutoTrack/blob/050d4fd127687f8ee5ac3fe727cb49f148aba546/frontend/src/auth/AuthContext.jsx#L11-L25), [Layout.jsx](https://github.com/Rovlda/AutoTrack/blob/050d4fd127687f8ee5ac3fe727cb49f148aba546/frontend/src/components/Layout.jsx) | refresh, then Ieșire |
+| S11-R8 | README Stage 11 section + AI log | [README.md](https://github.com/Rovlda/AutoTrack/blob/050d4fd127687f8ee5ac3fe727cb49f148aba546/README.md#stage-11-authentication), [ai-log/etapa-11.md](https://github.com/Rovlda/AutoTrack/blob/050d4fd127687f8ee5ac3fe727cb49f148aba546/ai-log/etapa-11.md) | read |
+| S11-R9 | commit "Stage 11" pushed | [Stage 11 commit](https://github.com/Rovlda/AutoTrack/commit/050d4fd127687f8ee5ac3fe727cb49f148aba546) | commit history |
