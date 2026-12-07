@@ -7,7 +7,9 @@ async function request(path, options = {}) {
     headers: { "Content-Type": "application/json", ...options.headers },
   });
   if (!res.ok) {
-    const error = new Error(`Eroare server: ${res.status}`);
+    // API-ul propriu răspunde cu { error: "..." }
+    const body = await res.json().catch(() => ({}));
+    const error = new Error(body.error || `Eroare server: ${res.status}`);
     error.status = res.status;
     throw error;
   }

@@ -21,17 +21,16 @@ Used for: Generating CSS Grid layout, brainstorming the data model, formatting s
 Details per stage: see the `ai-log/` folder.
 
 ## How to run
-Aplicația React se rulează din `frontend/`. Instalează Node.js compatibil
-cu Vite 8 (minimum 22.12 pe ramura Node 22), apoi:
+Proiectul are două părți: API-ul Express din `backend/` și aplicația React din
+`frontend/`. Instalează Node.js compatibil cu Vite 8 (minimum 22.12 pe ramura
+Node 22), apoi pornește-le în două terminale:
 
 ```sh
-cd frontend
-npm ci
-npm run api
+cd backend && npm install && npm run dev          # terminal 1, port 3001
+cd frontend && npm install && npm run dev         # terminal 2, port 5173
 ```
 
-În al doilea terminal, tot din `frontend/`: `npm run dev`.
-Deschide adresa afișată de Vite. Verificări: `npm run build` și `npm run lint`.
+Deschide adresa afișată de Vite. Verificări pentru frontend: `npm run build` și `npm run lint`.
 Versiunea HTML istorică se află în `mockup/`.
 
 ## Status
@@ -42,8 +41,9 @@ Versiunea HTML istorică se află în `mockup/`.
 - [x] Stage 5: local state and events
 - [x] Stage 6: data from a mock API
 - [x] Stage 7: form and validation
-- [x] Stage 8: routing and detail page 
-- [ ] Stage 9: own backend with Express
+- [x] Stage 8: routing and detail page
+- [x] Stage 9: own backend with Express
+- [ ] Stage 10: MariaDB and full CRUD
 
 ## Checklist Etapa 1
 
@@ -269,3 +269,50 @@ checklist update separately. S8-R8 is pending publication.
 | S8-R6 | Stage 7/8 test markers; resource-matching detail route | [tw.json](tw.json), [Layout](frontend/src/components/Layout.jsx), [Card](frontend/src/components/InterventieCard.jsx), [Detail](frontend/src/pages/InterventieDetaliuPage.jsx) | Inspect data-testid; open /interventii/1 |
 | S8-R7 | README Stage 8 section and AI log | [README](README.md#stage-8-routing-and-detail-page), [AI log](ai-log/etapa-08.md) | Read |
 | S8-R8 | Stage 8 implementation commit pushed | Pending publication; no commit URL exists yet | Publish implementation, then add real permalinks in a separate checklist commit |
+
+
+
+## Stage 9: own backend
+json-server is gone. The API is an Express server in `backend/`, with REST
+routes, server side validation and CORS. Data is still kept in memory and
+resets on restart.
+
+The routes live in `backend/src/routes/interventii.js`, under the `/interventii`
+prefix from `tw.json`:
+
+| Method | Route | Success | Errors |
+|---|---|---|---|
+| GET | `/interventii` | 200 | – |
+| GET | `/interventii/:id` | 200 | 400 invalid id, 404 missing |
+| POST | `/interventii` | 201 | 400 invalid data |
+| PATCH | `/interventii/:id` | 200 | 400, 404 |
+| DELETE | `/interventii/:id` | 204 | 400, 404 |
+
+`validation.js` accepts only known fields (`titlu`, `tip`, `efectuata`, `sistem`,
+`descriere`); anything else, such as `id` or `user_id`, is ignored. The allowed
+types (`mecanica`, `electronica`, `estetica`) are identical to `frontend/src/constants.js`.
+Every error has the same shape, `{ "error": "..." }`, and the frontend shows that
+message. `app.js` (middleware, routes, 404, error handler) is separate from
+`server.js` (port). `GET /health` answers `{ "status": "ok" }`.
+
+### How to run
+    cd backend && npm install && npm run dev          # terminal 1, port 3001
+    cd frontend && npm install && npm run dev         # terminal 2, port 5173
+
+Optional settings are documented in `backend/.env.example` (`PORT`, `CORS_ORIGIN`).
+
+### Test the API with curl
+```bash
+curl -s -w '   -> %{http_code}\n' http://localhost:3001/interventii
+curl -s -w ' -> %{http_code}\n' -X POST http://localhost:3001/interventii \
+  -H "Content-Type: application/json" \
+  -d '{"titlu":"Din curl","tip":"electronica"}'
+curl -s -w ' -> %{http_code}\n' -X POST http://localhost:3001/interventii \
+  -H "Content-Type: application/json" \
+  -d '{"titlu":""}'
+curl -s -w '   -> %{http_code}\n' http://localhost:3001/interventii/999
+curl -s -w '   -> %{http_code}\n' -X DELETE http://localhost:3001/interventii/4
+```
+Expected codes: 200, 201, 400, 404, 204.
+
+From `frontend/`, json-server, the `api` script and `db.json` were removed.

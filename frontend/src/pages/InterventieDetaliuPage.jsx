@@ -30,7 +30,7 @@ export default function InterventieDetaliuPage() {
         <h2>Intervenție indisponibilă</h2>
         <p className="error" role="alert" data-testid="error">
           {error.status === 404
-            ? "Intervenția cerută nu există (404)."
+            ? error.message
             : "Intervenția nu a putut fi încărcată. Verifică dacă serverul API este pornit și încearcă din nou."}
         </p>
         <Link to="/" className={styles.back}>Înapoi la listă</Link>
