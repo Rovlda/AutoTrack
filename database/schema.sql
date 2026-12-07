@@ -1,4 +1,4 @@
--- Schema AutoTrack, Etapa 10
+-- Schema AutoTrack, Etapa 11
 -- Rulează automat la prima pornire a containerului de MariaDB
 -- (montat în /docker-entrypoint-initdb.d prin docker-compose.yml)
 -- Tabele: users, sisteme (a doua tabelă) și interventii (entitatea).
@@ -47,10 +47,14 @@ CREATE TABLE interventii (
 -- Date inițiale
 INSERT INTO sisteme (nume) VALUES ('Motor'), ('Transmisie'), ('Interior'), ('Exterior');
 
--- Etapa 10: utilizator demo; autentificarea vine în Etapa 11 (parola nu este folosită încă)
-INSERT INTO users (id, nume, email, parola_hash)
-VALUES (1, 'Utilizator Demo', 'demo@autotrack.local', 'not-set-until-s11');
+-- Utilizatori demo, parola pentru amândoi: parola123 (hash bcrypt, cost 10)
+INSERT INTO users (id, nume, email, parola_hash) VALUES
+  (1, 'Ana Demo', 'ana@autotrack.local',
+   '$2b$10$vWSkjjk2LTmK5fUYStL.SuIeOwxZ6meRwvafql8mNcEoogtUz1LNa'),
+  (2, 'Bogdan Demo', 'bogdan@autotrack.local',
+   '$2b$10$vWSkjjk2LTmK5fUYStL.SuIeOwxZ6meRwvafql8mNcEoogtUz1LNa');
 
+-- Elemente diferite pentru fiecare utilizator, ca separarea datelor să se vadă
 INSERT INTO interventii (user_id, sistem_id, titlu, efectuata, tip, descriere) VALUES
   (1, 1, 'Segmentare bloc motor și reparație chiuloasă', TRUE, 'mecanica',
    'Intervenție asupra blocului motor și a chiuloasei.'),
@@ -58,4 +62,6 @@ INSERT INTO interventii (user_id, sistem_id, titlu, efectuata, tip, descriere) V
    'Montarea unei camere pentru vizibilitate în timpul manevrelor de mers înapoi.'),
   (1, 2, 'Schimb ulei cutie DSG', FALSE, 'mecanica',
    'Operație de mentenanță a cutiei de viteze DSG: schimbarea uleiului.'),
-  (1, NULL, 'Verificare generală înainte de ITP', FALSE, 'mecanica', NULL);
+  (2, 4, 'Polish faruri și aplicare folie de protecție', FALSE, 'estetica',
+   'Recondiționarea suprafeței farurilor prin polish și aplicarea unei folii de protecție.'),
+  (2, NULL, 'Verificare generală înainte de ITP', FALSE, 'mecanica', NULL);

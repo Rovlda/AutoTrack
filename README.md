@@ -28,12 +28,14 @@ pornit și de Node.js compatibil cu Vite 8 (minimum 22.12 pe ramura Node 22).
 ```sh
 cp .env.example .env                       # în rădăcină; apoi se schimbă parolele
 docker compose up -d                       # baza de date, port 3306
-cd backend && cp .env.example .env         # aceleași DB_USER, DB_PASSWORD, DB_NAME, DB_PORT
+cd backend && cp .env.example .env         # aceleași DB_*; JWT_SECRET nou, generat aleator
 npm install && npm run dev                 # terminal 1, port 3001
 cd frontend && npm install && npm run dev  # terminal 2, port 5173
 ```
 
-Deschide adresa afișată de Vite. Verificări pentru frontend: `npm run build` și `npm run lint`.
+Deschide adresa afișată de Vite și intră cu un cont demo (`ana@autotrack.local`
+sau `bogdan@autotrack.local`, parola `parola123`) sau creează un cont nou.
+Verificări pentru frontend: `npm run build` și `npm run lint`.
 Versiunea HTML istorică se află în `mockup/`.
 
 ## Status
@@ -47,7 +49,8 @@ Versiunea HTML istorică se află în `mockup/`.
 - [x] Stage 8: routing and detail page
 - [x] Stage 9: own backend with Express
 - [x] Stage 10: MariaDB and full CRUD
-- [ ] Stage 11: authentication with JWT
+- [x] Stage 11: authentication with JWT
+- [ ] Stage 12: Docker Compose
 
 ## Checklist Etapa 1
 
@@ -402,3 +405,58 @@ then 400 for system 99 and 201 for the title with SQL in it.
 | S10-R7 | compose up starts the DB, down -v resets it | [docker-compose.yml](https://github.com/Rovlda/AutoTrack/blob/89f94e6280446412b3bd568b1290e99d60062a5b/docker-compose.yml) | run both |
 | S10-R8 | README Stage 10 section + AI log | [README.md](https://github.com/Rovlda/AutoTrack/blob/89f94e6280446412b3bd568b1290e99d60062a5b/README.md#stage-10-mariadb-and-full-crud), [ai-log/etapa-10.md](https://github.com/Rovlda/AutoTrack/blob/89f94e6280446412b3bd568b1290e99d60062a5b/ai-log/etapa-10.md) | read |
 | S10-R9 | commit "Stage 10" pushed | [Stage 10 commit](https://github.com/Rovlda/AutoTrack/commit/89f94e6280446412b3bd568b1290e99d60062a5b) | commit history |
+
+
+## Stage 11: authentication
+Register and login with hashed passwords and JWT. Every intervention belongs to a
+user, and the user id always comes from the token, never from the request
+body. Demo accounts: ana@autotrack.local and bogdan@autotrack.local,
+password parola123.
+
+### Backend
+| Route | Access | Result |
+|---|---|---|
+| `POST /auth/register` `{ nume, email, parola }` | public | 201 `{ token, user }`; 400 invalid data; 409 email already used |
+| `POST /auth/login` `{ email, parola }` | public | 200 `{ token, user }`; 401 `Email sau parolă greșită` for both unknown email and wrong password |
+| `GET /auth/me` | token | the current user; 401 without a valid token |
+| `/interventii/*` | token | 401 without token or with an invalid/expired token |
+| `GET /sisteme` | public | shared list for the form |
+
+- Passwords are stored only as bcrypt hashes (cost 10, `$2b$...`); the hash is never sent to the client.
+- `middleware/auth.js` (`requireAuth`) checks `Authorization: Bearer <token>` and sets `req.user` from the token.
+- Every query in `routes/interventii.js` filters with `AND user_id = ?` and `req.user.id`.
+  A `user_id` sent by the client is ignored by the validation whitelist.
+- Another user's intervention returns 404 (not 403) on read, update and delete, so its existence is not revealed.
+- The server refuses to start if `JWT_SECRET` is missing or shorter than 32 characters.
+  Generate one with `node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"`
+  and put it in `backend/.env`; the value in `.env.example` is public and must not be used.
+- `database/schema.sql` creates the two demo users and different interventions for each.
+  After changing the schema: `docker compose down -v`, then `docker compose up -d`.
+
+### Frontend
+- `api.js` saves the token in `localStorage` and sends it automatically; a 401 on a
+  protected route logs the user out. (localStorage is readable by any script on the
+  page; real apps prefer httpOnly cookies. Acceptable for this project.)
+- `auth/AuthContext.jsx` keeps the current user and checks a saved token with `/auth/me`
+  on start, so a refresh keeps the session.
+- `auth/ProtectedRoute.jsx` sends visitors to `/login` and remembers the requested page.
+- `LoginPage` and `RegisterPage` are controlled forms that show the server errors.
+- The header shows the user name and **Ieșire** for a logged in user, and
+  **Autentificare** / **Cont nou** for visitors.
+- New test markers: `login-email`, `login-password`, `login-submit`, `login-error`, `logout`.
+
+### Test with curl
+```bash
+TOKEN=$(curl -s -X POST localhost:3001/auth/login \
+  -H "Content-Type: application/json" \
+  -d '{"email":"ana@autotrack.local","parola":"parola123"}' \
+  | node -pe "JSON.parse(require('fs').readFileSync(0)).token")
+
+curl localhost:3001/interventii                                        # 401
+curl -H "Authorization: Bearer $TOKEN" localhost:3001/interventii      # only Ana's interventions
+curl -H "Authorization: Bearer $TOKEN" localhost:3001/interventii/4    # Bogdan's: 404
+curl -X DELETE -H "Authorization: Bearer $TOKEN" localhost:3001/interventii/4   # 404
+
+docker compose exec db mariadb -u autotrack -p autotrack -t \
+  -e "SELECT id, email, parola_hash FROM users"
+```

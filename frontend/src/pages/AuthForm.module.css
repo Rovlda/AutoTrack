@@ -1,0 +1,10 @@
+/* Etapa 11: stilurile comune paginilor de autentificare și de cont nou */
+.wrap { max-width: 420px; margin: 0 auto; }
+.form { display: flex; flex-direction: column; gap: 12px; }
+.form label { display: flex; flex-direction: column; gap: 4px; font-weight: 600; font-size: 0.9rem; }
+.form input {
+  padding: 10px 12px; border: 1px solid var(--btn-border); border-radius: 8px;
+  font: inherit; font-weight: 400; background: var(--bg-color); color: var(--text-color);
+}
+.alt { margin-top: 16px; font-size: 0.9rem; }
+.demo { margin-top: 8px; font-size: 0.85rem; opacity: 0.8; }
