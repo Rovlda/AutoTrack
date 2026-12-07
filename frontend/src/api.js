@@ -39,3 +39,7 @@ export function deleteInterventie(id) {
 export function fetchInterventie(id, options = {}) {
   return request(`/interventii/${encodeURIComponent(id)}`, options);
 }
+
+export function fetchSisteme() {
+  return request("/sisteme");
+}

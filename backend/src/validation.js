@@ -1,8 +1,8 @@
 // Validare pe server: datele de la client nu sunt niciodată de încredere.
-// Valorile fixe trebuie să fie identice cu cele din frontend/src/constants.js.
+// Valorile fixe trebuie să fie identice cu cele din frontend/src/constants.js
+// și cu ENUM-ul din database/schema.sql.
 export const TIPURI = ["mecanica", "electronica", "estetica"];
 const TITLU_MAX = 100;
-const SISTEM_MAX = 100;
 const DESCRIERE_MAX = 500;
 
 // Câmp text opțional: lipsă, null sau text gol înseamnă „fără valoare”.
@@ -53,12 +53,19 @@ export function valideazaInterventie(body, { partial = false } = {}) {
     date.efectuata = false;
   }
 
-  // Câmpurile opționale din Etapa 8, afișate pe pagina de detaliu
-  if (!partial || body.sistem !== undefined) {
-    textOptional(body, "sistem", SISTEM_MAX, erori, date);
-  }
+  // Descriere opțională, afișată pe pagina de detaliu
   if (!partial || body.descriere !== undefined) {
     textOptional(body, "descriere", DESCRIERE_MAX, erori, date);
+  }
+
+  // null sau lipsă înseamnă fără sistem
+  if (!partial || body.sistem_id !== undefined) {
+    const s = body.sistem_id ?? null;
+    if (s !== null && (!Number.isInteger(s) || s <= 0)) {
+      erori.push("sistem_id trebuie să fie un id valid sau null");
+    } else {
+      date.sistem_id = s;
+    }
   }
 
   return { erori, date };

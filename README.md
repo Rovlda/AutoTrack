@@ -21,13 +21,16 @@ Used for: Generating CSS Grid layout, brainstorming the data model, formatting s
 Details per stage: see the `ai-log/` folder.
 
 ## How to run
-Proiectul are două părți: API-ul Express din `backend/` și aplicația React din
-`frontend/`. Instalează Node.js compatibil cu Vite 8 (minimum 22.12 pe ramura
-Node 22), apoi pornește-le în două terminale:
+Proiectul are trei părți: baza de date MariaDB (Docker), API-ul Express din
+`backend/` și aplicația React din `frontend/`. Este nevoie de Docker Desktop
+pornit și de Node.js compatibil cu Vite 8 (minimum 22.12 pe ramura Node 22).
 
 ```sh
-cd backend && npm install && npm run dev          # terminal 1, port 3001
-cd frontend && npm install && npm run dev         # terminal 2, port 5173
+cp .env.example .env                       # în rădăcină; apoi se schimbă parolele
+docker compose up -d                       # baza de date, port 3306
+cd backend && cp .env.example .env         # aceleași DB_USER, DB_PASSWORD, DB_NAME, DB_PORT
+npm install && npm run dev                 # terminal 1, port 3001
+cd frontend && npm install && npm run dev  # terminal 2, port 5173
 ```
 
 Deschide adresa afișată de Vite. Verificări pentru frontend: `npm run build` și `npm run lint`.
@@ -43,7 +46,8 @@ Versiunea HTML istorică se află în `mockup/`.
 - [x] Stage 7: form and validation
 - [x] Stage 8: routing and detail page
 - [x] Stage 9: own backend with Express
-- [ ] Stage 10: MariaDB and full CRUD
+- [x] Stage 10: MariaDB and full CRUD
+- [ ] Stage 11: authentication with JWT
 
 ## Checklist Etapa 1
 
@@ -328,3 +332,59 @@ From `frontend/`, json-server, the `api` script and `db.json` were removed.
 | S9-R5 | no CORS errors in the browser console | [app.js#L7-L9 (cors)](https://github.com/Rovlda/AutoTrack/blob/fd46630e1171f1e4d5add252b4c435198716bc62/backend/src/app.js#L7-L9) | open console |
 | S9-R6 | README Stage 9 section + AI log | [README.md](https://github.com/Rovlda/AutoTrack/blob/fd46630e1171f1e4d5add252b4c435198716bc62/README.md#stage-9-own-backend), [ai-log/etapa-09.md](https://github.com/Rovlda/AutoTrack/blob/fd46630e1171f1e4d5add252b4c435198716bc62/ai-log/etapa-09.md) | read |
 | S9-R7 | commit "Stage 9" pushed | [Stage 9 commit](https://github.com/Rovlda/AutoTrack/commit/fd46630e1171f1e4d5add252b4c435198716bc62) | commit history |
+
+
+
+## Stage 10: MariaDB and full CRUD
+MariaDB runs in Docker. Data lives in three tables, with foreign keys,
+parameterized queries and a JOIN that brings the system name with every
+intervention. Editing is done on the detail page.
+
+    cp .env.example .env
+    docker compose up -d
+
+### Database
+`database/schema.sql` runs automatically the first time the container starts
+(empty volume). It creates three tables:
+
+| Table | Columns | Keys and rules |
+|---|---|---|
+| `users` | id, nume, email, parola_hash, created_at | `email` UNIQUE; completed in Stage 11 |
+| `sisteme` | id, nume | second table: Motor, Transmisie, Interior, Exterior |
+| `interventii` | id, user_id, sistem_id, titlu, efectuata, tip, descriere, created_at | `user_id` → users ON DELETE CASCADE, `sistem_id` → sisteme ON DELETE SET NULL, `tip` ENUM('mecanica', 'electronica', 'estetica'), `efectuata` BOOLEAN |
+
+The ENUM values are identical to `backend/src/validation.js` and `frontend/src/constants.js`.
+The backend connects through a connection pool (`backend/src/db.js`) with a dedicated
+user (not root); passwords live only in `.env` files, which are ignored by Git.
+The server checks the database connection before it starts listening.
+
+Every query uses `?` placeholders, so a title such as `x'); DROP TABLE interventii; --`
+is stored as plain text. An unknown `sistem_id` returns 400 (`Sistemul nu există`),
+not 500. `GET /sisteme` returns the list used by the form select, and `tw.json`
+declares it under `categories`.
+
+### Frontend
+The form is reused for adding (list page) and editing (detail page), with a
+select for the system and an optional description. The card shows the system
+name next to the type badge. The detail page has **Editează** (form with initial
+values and the **Efectuată** checkbox, **Renunță** to cancel) and **Șterge**
+(with confirmation, then back to the list). The server orders the list: pending
+first, newest first.
+
+### Useful commands
+| Command | What it does |
+|---|---|
+| `docker compose up -d` | starts the database in the background |
+| `docker compose ps` | shows whether it is running and healthy |
+| `docker compose down` | stops the container, keeps the data |
+| `docker compose down -v` | deletes the data; `schema.sql` runs again on the next `up -d` |
+
+```bash
+docker compose exec db mariadb -u autotrack -p autotrack -t -e "SELECT i.id, i.titlu, i.efectuata, i.tip, s.nume AS sistem_nume FROM interventii i LEFT JOIN sisteme s ON s.id = i.sistem_id"
+curl -s -w ' -> %{http_code}\n' -X POST http://localhost:3001/interventii \
+  -H "Content-Type: application/json" -d '{"titlu":"Lab","sistem_id":99}'
+curl -s -w ' -> %{http_code}\n' -X POST http://localhost:3001/interventii \
+  -H "Content-Type: application/json" -d "{\"titlu\":\"x'); DROP TABLE interventii; --\"}"
+```
+Expected: the JOIN shows the system names (and NULL for the item without a system),
+then 400 for system 99 and 201 for the title with SQL in it.

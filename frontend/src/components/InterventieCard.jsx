@@ -21,6 +21,9 @@ export default function InterventieCard({ interventie, onToggle, onDelete, busy 
           <span className={`badge badge-${interventie.tip}`}>
             <IconitaTip size={14} aria-hidden="true" />{ETICHETE_TIP[interventie.tip] ?? interventie.tip}
           </span>
+          {interventie.sistem_nume && (
+            <span className={styles.sistem}>{interventie.sistem_nume}</span>
+          )}
         </div>
       </div>
       <div className={styles.actions}>

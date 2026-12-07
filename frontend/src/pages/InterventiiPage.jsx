@@ -1,11 +1,18 @@
 import { useEffect, useRef, useState } from "react";
 import InterventieList from "../components/InterventieList.jsx";
 import InterventieForm from "../components/InterventieForm.jsx";
-import { createInterventie, deleteInterventie, fetchInterventii, updateInterventie } from "../api.js";
+import {
+  createInterventie,
+  deleteInterventie,
+  fetchInterventii,
+  fetchSisteme,
+  updateInterventie,
+} from "../api.js";
 import styles from "./InterventiiPage.module.css";
 
 export default function InterventiiPage() {
   const [interventii, setInterventii] = useState([]);
+  const [sisteme, setSisteme] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [busyIds, setBusyIds] = useState([]);
@@ -16,8 +23,15 @@ export default function InterventiiPage() {
     
     async function load() {
       try {
-        const data = await fetchInterventii();
-        if (!ignore) setInterventii(data);
+        // cele două cereri pleacă în paralel
+        const [dateInterventii, dateSisteme] = await Promise.all([
+          fetchInterventii(),
+          fetchSisteme(),
+        ]);
+        if (!ignore) {
+          setInterventii(dateInterventii);
+          setSisteme(dateSisteme);
+        }
       } catch (err) {
         if (!ignore) setError(err.message);
       } finally {
@@ -31,7 +45,7 @@ export default function InterventiiPage() {
 
   async function handleAdd(interventie) {
     const creat = await createInterventie(interventie);
-    setInterventii((prev) => [...prev, creat]);
+    setInterventii((prev) => [creat, ...prev]); // cele mai noi primele, ca la server
   }
 
   // Blocăm operațiile concurente asupra aceluiași card.
@@ -71,7 +85,7 @@ export default function InterventiiPage() {
     <div className={styles.grid}>
       <section className="panel">
         <h2>Adaugă intervenție</h2>
-        <InterventieForm onAdd={handleAdd} disabled={loading} />
+        <InterventieForm sisteme={sisteme} onSubmit={handleAdd} disabled={loading} />
       </section>
       <section className="panel">
         <h2>Lista mea</h2>

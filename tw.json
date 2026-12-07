@@ -3,6 +3,8 @@
   "title": "titlu",
   "done": "efectuata",
   "sample": {
-    "tip": "electronica"
-  }
+    "tip": "electronica",
+    "sistem_id": 1
+  },
+  "categories": "sisteme"
 }

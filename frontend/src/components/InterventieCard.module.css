@@ -11,3 +11,15 @@
 .actions { display: flex; align-items: center; gap: 16px; }
 .status { display: flex; align-items: center; }
 .done .status { color: #2e9b45; }
+
+/* Etapa 10: eticheta sistemului, lângă badge-ul de tip */
+.sistem {
+  display: inline-block;
+  margin-left: 6px;
+  font-size: 0.75rem;
+  padding: 1px 8px;
+  border: 1px solid var(--card-border);
+  border-radius: 999px;
+  color: var(--text-color);
+  opacity: 0.8;
+}
