@@ -543,3 +543,16 @@ docker compose up --build
 Expected: the app opens on http://localhost:8080, login works and the list loads, a refresh
 on `/interventii/1` shows the same page, and the data is still there after
 `docker compose down` and `docker compose up -d`.
+
+## Stage 12 Checklist
+
+| ID | Requirement | Where (permalink) | How to check |
+|---|---|---|---|
+| S12-R1 | on a clean clone, compose up --build starts all three services | [docker-compose.yml](https://github.com/Rovlda/AutoTrack/blob/a357eac77820f91675986251fef752be047bafc1/docker-compose.yml), [backend/Dockerfile](https://github.com/Rovlda/AutoTrack/blob/a357eac77820f91675986251fef752be047bafc1/backend/Dockerfile), [frontend/Dockerfile](https://github.com/Rovlda/AutoTrack/blob/a357eac77820f91675986251fef752be047bafc1/frontend/Dockerfile) | clone, cp .env.example .env, up |
+| S12-R2 | app opens on 8080 and login works | [docker-compose.yml#L35 (CORS_ORIGIN)](https://github.com/Rovlda/AutoTrack/blob/a357eac77820f91675986251fef752be047bafc1/docker-compose.yml#L35), [docker-compose.yml#L54 (VITE_API_URL)](https://github.com/Rovlda/AutoTrack/blob/a357eac77820f91675986251fef752be047bafc1/docker-compose.yml#L54) | open localhost:8080 |
+| S12-R3 | refresh on a detail page is not a 404 | [frontend/nginx.conf#L7-L10 (try_files)](https://github.com/Rovlda/AutoTrack/blob/a357eac77820f91675986251fef752be047bafc1/frontend/nginx.conf#L7-L10) | refresh /interventii/1 |
+| S12-R4 | data survives compose down + up | [docker-compose.yml#L17-L21 (db_data)](https://github.com/Rovlda/AutoTrack/blob/a357eac77820f91675986251fef752be047bafc1/docker-compose.yml#L17-L21), [volumes](https://github.com/Rovlda/AutoTrack/blob/a357eac77820f91675986251fef752be047bafc1/docker-compose.yml#L62-L63) | down, up, check |
+| S12-R5 | .env.example in the repo, .env not | [.env.example](https://github.com/Rovlda/AutoTrack/blob/a357eac77820f91675986251fef752be047bafc1/.env.example), [.gitignore](https://github.com/Rovlda/AutoTrack/blob/a357eac77820f91675986251fef752be047bafc1/.gitignore) | repo file list |
+| S12-R6 | package-lock.json committed for both projects | [backend/package-lock.json](https://github.com/Rovlda/AutoTrack/blob/a357eac77820f91675986251fef752be047bafc1/backend/package-lock.json), [frontend/package-lock.json](https://github.com/Rovlda/AutoTrack/blob/a357eac77820f91675986251fef752be047bafc1/frontend/package-lock.json) | repo file list |
+| S12-R7 | README Stage 12 section + AI log | [README.md](https://github.com/Rovlda/AutoTrack/blob/a357eac77820f91675986251fef752be047bafc1/README.md#stage-12-docker-compose), [ai-log/etapa-12.md](https://github.com/Rovlda/AutoTrack/blob/a357eac77820f91675986251fef752be047bafc1/ai-log/etapa-12.md) | read |
+| S12-R8 | commit "Stage 12" pushed | [Stage 12 commit](https://github.com/Rovlda/AutoTrack/commit/a357eac77820f91675986251fef752be047bafc1) | commit history |
