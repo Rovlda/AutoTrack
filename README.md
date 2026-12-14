@@ -21,20 +21,29 @@ Used for: Generating CSS Grid layout, brainstorming the data model, formatting s
 Details per stage: see the `ai-log/` folder.
 
 ## How to run
-Proiectul are trei părți: baza de date MariaDB (Docker), API-ul Express din
-`backend/` și aplicația React din `frontend/`. Este nevoie de Docker Desktop
-pornit și de Node.js compatibil cu Vite 8 (minimum 22.12 pe ramura Node 22).
+Este nevoie doar de Docker Desktop pornit; Node.js nu trebuie instalat.
 
 ```sh
-cp .env.example .env                       # în rădăcină; apoi se schimbă parolele
-docker compose up -d                       # baza de date, port 3306
+cp .env.example .env        # în rădăcină; apoi se schimbă parolele și JWT_SECRET
+docker compose up --build   # baza de date, API-ul și aplicația
+```
+
+Aplicația: http://localhost:8080 · API: http://localhost:3001. Intră cu un cont demo
+(`ana@autotrack.local` sau `bogdan@autotrack.local`, parola `parola123`) sau creează
+un cont nou. Dacă un port este ocupat, se schimbă `FRONTEND_PORT` sau `BACKEND_PORT` în `.env`.
+
+### Development
+Pentru scrierea codului, API-ul și aplicația React pornesc direct din Node.js
+(minimum 22.12, cerut de Vite 8), iar în Docker rămâne doar baza de date. Se
+decomentează secțiunea `ports` a serviciului `db` din `docker-compose.yml`, apoi:
+
+```sh
+docker compose up -d db                    # doar baza de date, port 3306
 cd backend && cp .env.example .env         # aceleași DB_*; JWT_SECRET nou, generat aleator
 npm install && npm run dev                 # terminal 1, port 3001
 cd frontend && npm install && npm run dev  # terminal 2, port 5173
 ```
 
-Deschide adresa afișată de Vite și intră cu un cont demo (`ana@autotrack.local`
-sau `bogdan@autotrack.local`, parola `parola123`) sau creează un cont nou.
 Verificări pentru frontend: `npm run build` și `npm run lint`.
 Versiunea HTML istorică se află în `mockup/`.
 
@@ -50,7 +59,8 @@ Versiunea HTML istorică se află în `mockup/`.
 - [x] Stage 9: own backend with Express
 - [x] Stage 10: MariaDB and full CRUD
 - [x] Stage 11: authentication with JWT
-- [ ] Stage 12: Docker Compose
+- [x] Stage 12: Docker Compose
+- [ ] Stage 13: final presentation
 
 ## Checklist Etapa 1
 
@@ -474,3 +484,62 @@ docker compose exec db mariadb -u autotrack -p autotrack -t \
 | S11-R7 | refresh keeps the session, logout closes it | [AuthContext.jsx#L11-L25](https://github.com/Rovlda/AutoTrack/blob/050d4fd127687f8ee5ac3fe727cb49f148aba546/frontend/src/auth/AuthContext.jsx#L11-L25), [Layout.jsx](https://github.com/Rovlda/AutoTrack/blob/050d4fd127687f8ee5ac3fe727cb49f148aba546/frontend/src/components/Layout.jsx) | refresh, then Ieșire |
 | S11-R8 | README Stage 11 section + AI log | [README.md](https://github.com/Rovlda/AutoTrack/blob/050d4fd127687f8ee5ac3fe727cb49f148aba546/README.md#stage-11-authentication), [ai-log/etapa-11.md](https://github.com/Rovlda/AutoTrack/blob/050d4fd127687f8ee5ac3fe727cb49f148aba546/ai-log/etapa-11.md) | read |
 | S11-R9 | commit "Stage 11" pushed | [Stage 11 commit](https://github.com/Rovlda/AutoTrack/commit/050d4fd127687f8ee5ac3fe727cb49f148aba546) | commit history |
+
+
+## Stage 12: Docker Compose
+The whole app runs with one command: nginx serves the built frontend,
+Node runs the API, MariaDB keeps the data.
+
+    cp .env.example .env
+    docker compose up --build
+
+App: http://localhost:8080 · API: http://localhost:3001
+
+### Services
+| Service | Image | Port on the computer | Role |
+|---|---|---|---|
+| `db` | `mariadb:11.4` | not published | keeps the data in the `db_data` volume; runs `schema.sql` on the first start |
+| `backend` | `backend/Dockerfile` (`node:22-alpine`) | 3001 (`BACKEND_PORT`) | Express API, connects to `db:3306` |
+| `frontend` | `frontend/Dockerfile` (build with Node, served by `nginx:1.27-alpine`) | 8080 (`FRONTEND_PORT`) | static files built by Vite |
+
+- Inside the compose network the service name is the address, so the backend uses `DB_HOST: db`.
+- The React code runs in the browser, not in the container, so `VITE_API_URL` is
+  `http://localhost:3001`. Vite writes the value into the files at build time, so it is
+  a build argument (`ARG`), not a runtime variable.
+- `CORS_ORIGIN` is the address of the frontend in Docker, `http://localhost:8080`.
+- The backend starts after the database is healthy (`depends_on` with `service_healthy`)
+  and `server.js` retries the connection up to 10 times, 3 seconds apart.
+- `frontend/nginx.conf` sends `index.html` for unknown addresses (`try_files`), so a
+  refresh on `/interventii/1` opens the detail page instead of the nginx 404.
+- The backend container runs as the `node` user, not as root; the final frontend image
+  does not contain Node. `.dockerignore` keeps `node_modules` and `.env` out of the images.
+
+### Environment variables
+All the settings are in the root `.env` file, copied from `.env.example`. Compose refuses
+to start if `DB_ROOT_PASSWORD`, `DB_PASSWORD` or `JWT_SECRET` is missing and says which one.
+The values in `.env.example` start the app as they are, but they are public: for real
+use, change the passwords and generate a new `JWT_SECRET`. The passwords are set when the
+volume is created, so changing them later needs `docker compose down -v`.
+
+### Useful commands
+| Command | What it does |
+|---|---|
+| `docker compose up --build` | builds the images and starts everything |
+| `docker compose up -d` | starts in the background, without rebuilding |
+| `docker compose ps` | shows the state of the three services |
+| `docker compose logs -f backend` | follows the backend output |
+| `docker compose config` | checks the file and shows the final configuration |
+| `docker compose down` | stops everything, keeps the data |
+| `docker compose down -v` | deletes the data; `schema.sql` runs again on the next start |
+
+### Test from scratch
+```bash
+docker compose down -v      # deletes the local data
+git clone https://github.com/Rovlda/AutoTrack test-final
+cd test-final
+cp .env.example .env
+docker compose up --build
+```
+Expected: the app opens on http://localhost:8080, login works and the list loads, a refresh
+on `/interventii/1` shows the same page, and the data is still there after
+`docker compose down` and `docker compose up -d`.
