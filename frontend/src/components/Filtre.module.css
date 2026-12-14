@@ -1,0 +1,10 @@
+.filtre { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 16px; }
+.cautare { position: relative; flex: 1 1 180px; }
+.cautare svg { position: absolute; top: 50%; left: 11px; transform: translateY(-50%); color: var(--muted); pointer-events: none; }
+.cautare input { height: 40px; padding-left: 38px; }
+.stari { display: flex; gap: 2px; height: 40px; padding: 3px; background: var(--bg); border-radius: var(--radius-small); }
+.stari button { padding: 0 12px; background: transparent; color: var(--muted); border: 0; border-radius: 5px; font-weight: 500; white-space: nowrap; cursor: pointer; transition: background-color 0.15s, color 0.15s; }
+.stari button:hover { color: var(--text); }
+.stari button[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
+.sistem { display: inline-flex; align-items: center; gap: 6px; height: 40px; padding: 0 12px; background: var(--accent-soft); color: var(--accent); border: 0; border-radius: var(--radius-small); font-weight: 500; cursor: pointer; }
+.sistem:hover { color: var(--accent-hover); }

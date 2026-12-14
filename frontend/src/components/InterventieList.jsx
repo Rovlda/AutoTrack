@@ -8,10 +8,11 @@ export default function InterventieList({ interventii, onToggle, onDelete, busyI
 
     return (
         <ul className={styles.list}>
-            {interventii.map((interventie) => (
+            {interventii.map((interventie, index) => (
                 <InterventieCard 
                     key={interventie.id} 
-                    interventie={interventie} 
+                    interventie={interventie}
+                    index={index}
                     onToggle={onToggle}
                     onDelete={onDelete}
                     busy={busyIds.includes(interventie.id)}

@@ -1,125 +1,151 @@
-/* Variabile pentru tema luminoasă (implicită dacă nu este forțată) */
+/* Doar elementele de bază și clasele folosite pe mai multe pagini. */
+
+/* Culorile temei: light-dark(luminos, întunecat) alege după color-scheme */
 :root {
-  --bg-color: #f3f4f6;
-  --text-color: #111827;
-  --header-bg: #d32f2f; /* Roșul rămâne la fel */
-  --panel-bg: rgba(255, 255, 255, 0.85);
-  --card-bg: rgba(229, 231, 235, 0.7);
-  --card-border: rgba(0, 0, 0, 0.1);
-  --btn-border: #d32f2f;
+  color-scheme: light dark;
+  --bg: light-dark(#f2f5f3, #0f1513);
+  --surface: light-dark(#ffffff, #171f1c);
+  --field: light-dark(#ffffff, #111816);
+  --border: light-dark(#dce3df, #2a3531);
+  --border-strong: light-dark(#87958f, #62716b);
+  --text: light-dark(#17211d, #e6ecea);
+  --muted: light-dark(#586660, #9daba6);
+  --hover: light-dark(#f5f8f6, #1c2622);
+
+  /* Accentul: acțiuni principale, linkuri, stare „efectuată” */
+  --accent: light-dark(#12694e, #55c79c);
+  --accent-hover: light-dark(#0c523c, #74d6b0);
+  --on-accent: light-dark(#ffffff, #06231a);
+  --accent-soft: light-dark(#e4f1ec, #18322a);
+
+  /* Roșul apare doar la ștergere și la erori */
+  --danger: light-dark(#b3261e, #f2958e);
+  --danger-soft: light-dark(#fcedeb, #361d1b);
+
+  --header-bg: #10291f;
+  --header-text: #f1f6f3;
+  --header-muted: #a9beb4;
+
+  /* Ilustrațiile: liniile desenului și martorul galben din bord */
+  --linie: #8fd3b6;
+  --martor: #f2b457;
+
+  --radius: 10px;
+  --radius-small: 7px;
+  --shadow: 0 1px 2px rgb(16 41 31 / 0.06), 0 6px 20px rgb(16 41 31 / 0.05);
 }
 
-/* Tema sistemului întunecată */
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --bg-color: #1a1a24;
-    --text-color: #ffffff;
-    --header-bg: #d32f2f;
-    --panel-bg: rgba(35, 35, 51, 0.2);
-    --card-bg: rgba(45, 45, 66, 0.4);
-    --card-border: rgba(255, 255, 255, 0.05);
-    --btn-border: #f87171;
-  }
-}
+/* Tema aleasă din buton are prioritate față de cea a sistemului */
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="dark"] { color-scheme: dark; }
 
-/* Tema aleasă din buton prioritară */
-:root[data-theme="dark"] {
-  --bg-color: #1a1a24;
-  --text-color: #ffffff;
-  --header-bg: #d32f2f;
-  --panel-bg: rgba(35, 35, 51, 0.2);
-  --card-bg: rgba(45, 45, 66, 0.4);
-  --card-border: rgba(255, 255, 255, 0.05);
-  --btn-border: #f87171;
-}
-
-* {
-  box-sizing: border-box;
-  margin: 0;
-  padding: 0;
-  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-}
+* { box-sizing: border-box; margin: 0; padding: 0; }
 
 body {
-  background-color: var(--bg-color);
-  color: var(--text-color);
-  position: relative;
   min-height: 100vh;
-  transition: background-color 0.3s ease, color 0.3s ease;
+  background: var(--bg);
+  color: var(--text);
+  font-family: "Barlow", system-ui, "Segoe UI", sans-serif;
+  font-size: 1rem;
+  line-height: 1.5;
 }
 
-body::before {
-  content: "";
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  background-image: url('/logo.png');
-  background-size: 60%;
-  background-position: center;
-  background-repeat: no-repeat;
-  opacity: 0.15;
-  z-index: -1;
-  pointer-events: none;
-}
+h1, h2, h3 { line-height: 1.25; text-wrap: balance; }
+a { color: var(--accent); text-underline-offset: 3px; }
+a:hover { color: var(--accent-hover); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
 .panel {
-  background-color: var(--panel-bg);
-  border-radius: 8px;
-  padding: 24px;
-  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
-  backdrop-filter: blur(6px);
-  border: 1px solid var(--card-border);
+  min-width: 0;
+  padding: 28px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
 }
+.panel h2 { margin-bottom: 20px; font-size: 1.375rem; font-weight: 600; }
 
-.panel h2 {
-  margin-bottom: 24px;
-  border-bottom: 1px solid var(--card-border);
-  padding-bottom: 12px;
+/* Câmpuri de formular, comune tuturor paginilor */
+input, select, textarea, button { font: inherit; }
+input:not([type="checkbox"]), select, textarea {
+  width: 100%;
+  min-width: 0;
+  padding: 9px 12px;
+  background: var(--field);
+  color: var(--text);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-small);
+  transition: border-color 0.15s, box-shadow 0.15s;
 }
+select {
+  appearance: none;
+  padding-right: 36px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%237d8c86' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+}
+::placeholder { color: var(--muted); opacity: 1; }
+:is(input:not([type="checkbox"]), select, textarea):focus-visible {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 25%, transparent);
+}
+[aria-invalid="true"] { border-color: var(--danger); }
+input[type="checkbox"] { width: 18px; height: 18px; flex-shrink: 0; accent-color: var(--accent); cursor: pointer; }
 
-.badge { font-size: 13px; padding: 6px 12px; border-radius: 20px; font-weight: bold; color: #fff; }
-.badge-mecanica { background-color: #f57c00; }
-.badge-electronica { background-color: #1976d2; }
-.badge-estetica { background-color: #9c27b0; }
-
-.btn-danger {
-  border: 1px solid var(--btn-border);
-  background: transparent;
-  color: var(--btn-border);
-  border-radius: 8px;
-  padding: 6px 12px;
-  font: inherit;
+/* Butoane */
+.btn, .btn-danger, .btn-secondary {
+  padding: 9px 18px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-small);
+  font-weight: 600;
   cursor: pointer;
-  transition: all 0.2s;
+  transition: background-color 0.15s, border-color 0.15s, color 0.15s;
 }
-.btn-danger:hover {
-  background: var(--btn-border);
-  color: var(--bg-color);
+.btn { background: var(--accent); color: var(--on-accent); }
+.btn:hover:not(:disabled) { background: var(--accent-hover); }
+.btn-danger { background: transparent; border-color: var(--border); color: var(--danger); }
+.btn-danger:hover:not(:disabled) { background: var(--danger-soft); border-color: var(--danger); }
+.btn-secondary { background: transparent; border-color: var(--border); color: var(--text); }
+.btn-secondary:hover:not(:disabled) { background: var(--hover); border-color: var(--border-strong); }
+button:disabled, input:disabled, select:disabled, textarea:disabled { opacity: 0.6; cursor: not-allowed; }
+
+/* Etichete: tipul intervenției și starea ei */
+.badge, .stare {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 9px;
+  border-radius: 6px;
+  font-size: 0.875rem;
+  font-weight: 500;
+  white-space: nowrap;
 }
+.badge-mecanica { color: light-dark(#85480a, #f0b672); background: light-dark(#fbf0e0, #35281a); }
+.badge-electronica { color: light-dark(#1b568d, #93c1ec); background: light-dark(#e6f0f9, #1a2a39); }
+.badge-estetica { color: light-dark(#763879, #dca9de); background: light-dark(#f6eaf6, #322235); }
+.stare { color: var(--muted); background: var(--bg); }
+.stare-efectuata { color: var(--accent); background: var(--accent-soft); }
 
-.empty { color: #a0a0a0; font-style: italic; text-align: center; padding: 20px 0; }
-
-/* Etapa 6: stări de încărcare și eroare */
-.info { color: var(--text-color); font-style: italic; margin-bottom: 16px; }
+/* Etapa 6: stări de încărcare, eroare și listă goală */
+.info { margin-bottom: 16px; color: var(--muted); }
+.empty { padding: 32px 0; color: var(--muted); text-align: center; }
 .error {
-  color: #f87171;
-  background: rgba(248, 113, 113, 0.1);
-  border: 1px solid #f87171;
-  border-radius: 8px;
-  padding: 10px 12px;
   margin-bottom: 16px;
+  padding: 10px 12px;
+  background: var(--danger-soft);
+  color: var(--danger);
+  border-radius: var(--radius-small);
+  font-weight: 500;
 }
 
-/* Doar elementele de bază și clasele folosite pe mai multe pagini. */
-a { color: var(--btn-border); }
-.panel { min-width: 0; }
-.badge { display: inline-flex; align-items: center; gap: 6px; }
-.badge-mecanica { background-color: #b45309; }
-.btn { background: var(--header-bg); color: white; border: 0; border-radius: 8px; padding: 12px; font: inherit; cursor: pointer; }
-.btn:hover { filter: brightness(0.9); }
-button:disabled, input:disabled, select:disabled { opacity: 0.6; cursor: not-allowed; }
-:focus-visible { outline: 3px solid var(--btn-border); outline-offset: 3px; }
-.error { color: var(--text-color); }
-@media (max-width: 700px) { .panel { padding: 16px; } }
+@media (max-width: 700px) { .panel { padding: 20px; } }
+
+/* Paginile apar lin la schimbarea rutei */
+main > * { animation: pagina 0.35s ease-out; }
+@keyframes pagina { from { opacity: 0; } }
+
+/* Cine a cerut din sistem mai puțină mișcare nu primește animații */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}

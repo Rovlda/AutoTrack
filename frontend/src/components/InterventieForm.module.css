@@ -1,21 +1,11 @@
-.form { display: grid; gap: 12px; }
-.form label { font-weight: 600; }
-.form input, .form select, .form textarea { width: 100%; min-width: 0; padding: 10px 12px; border: 1px solid var(--btn-border); border-radius: 8px; background: var(--bg-color); color: var(--text-color); font: inherit; }
+/* Eticheta stă aproape de câmpul ei, iar câmpurile sunt mai distanțate între ele */
+.form { display: grid; gap: 6px; }
+.form label { margin-top: 12px; font-weight: 500; }
+.form label:first-child { margin-top: 0; }
 .form textarea { resize: vertical; }
-.form small { line-height: 1.5; }
-.form [aria-invalid="true"] { border: 2px solid var(--btn-border); }
+.form small { color: var(--muted); font-size: 0.875rem; }
+.form > button { margin-top: 16px; }
+.form > p { margin: 12px 0 0; }
 
 /* Etapa 10: rândul cu bifa „Efectuată”, pe o singură linie */
-.form .checkbox {
-  display: flex;
-  flex-direction: row;
-  align-items: center;
-  gap: 8px;
-}
-
-.form .checkbox input {
-  width: 18px;
-  height: 18px;
-  padding: 0;
-  accent-color: var(--header-bg);
-}
+.form .checkbox { display: flex; align-items: center; gap: 10px; }

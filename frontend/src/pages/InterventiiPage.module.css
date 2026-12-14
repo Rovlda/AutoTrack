@@ -1,3 +1,25 @@
-.grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 24px; align-items: start; }
-.summary { margin: -8px 0 20px; font-size: 0.95rem; line-height: 1.5; }
-@media (max-width: 700px) { .grid { grid-template-columns: 1fr; } }
+.grid { display: grid; grid-template-columns: minmax(0, 1fr) clamp(240px, 32%, 340px); gap: 24px; align-items: start; }
+.grid .listTitle { margin-bottom: 2px; }
+.summary { margin-bottom: 16px; color: var(--muted); }
+.faraRezultate { display: grid; justify-items: center; gap: 14px; padding: 36px 0 20px; color: var(--muted); text-align: center; }
+
+/* Formularul rămâne la vedere cât timp se derulează lista */
+@media (min-width: 701px) and (min-height: 760px) { .adauga { position: sticky; top: 88px; } }
+@media (max-width: 700px) { .grid { grid-template-columns: 1fr; gap: 20px; } }
+
+.confirmare { position: fixed; bottom: 24px; left: 16px; right: 16px; z-index: 20; display: grid; justify-items: center; pointer-events: none; }
+.confirmare p {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 11px 18px;
+  background: var(--header-bg);
+  color: var(--header-text);
+  border: 1px solid rgb(143 211 182 / 0.3);
+  border-radius: var(--radius-small);
+  box-shadow: 0 10px 30px rgb(0 0 0 / 0.25);
+  font-weight: 500;
+  animation: apare 0.25s ease-out;
+}
+.confirmare svg { color: var(--linie); }
+@keyframes apare { from { opacity: 0; transform: translateY(12px); } }

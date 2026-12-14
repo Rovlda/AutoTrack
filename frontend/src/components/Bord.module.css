@@ -1,0 +1,58 @@
+/* Continuă antetul pe toată lățimea ecranului (border-image nu produce scroll) */
+.bord {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(280px, 340px) minmax(0, 1fr);
+  gap: 24px 48px;
+  align-items: center;
+  margin: -32px 0 32px;
+  padding: 36px 0 40px;
+  color: var(--header-text);
+  border-image: linear-gradient(var(--header-bg), #18402f) fill 0 // 0 100vw;
+}
+.stare { position: relative; }
+.stare h2 { font-size: clamp(1.75rem, 1.3rem + 1.6vw, 2.5rem); font-weight: 700; }
+.mesaj { margin-top: 4px; color: var(--header-muted); font-size: 1.0625rem; }
+.cadran { display: flex; align-items: center; gap: 24px; margin: 20px 0 24px; }
+.turometru { width: 172px; flex-shrink: 0; }
+.cifre { display: grid; gap: 12px; }
+.cifre dt { color: var(--header-muted); font-size: 0.9375rem; }
+.cifre dd { font-size: 1.75rem; font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.martor { color: var(--martor); }
+.adauga {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 18px;
+  background: var(--header-text);
+  color: var(--header-bg);
+  border: 0;
+  border-radius: var(--radius-small);
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.15s;
+}
+.adauga:hover { background: #cfe9dd; }
+.adauga:focus-visible { outline-color: var(--header-text); }
+
+/* Hârtie milimetrică în spatele mașinii, estompată spre margini */
+.plan { position: relative; padding: 24px 0 0; }
+.plan::before {
+  content: "";
+  position: absolute;
+  inset: -24px;
+  background:
+    linear-gradient(rgb(143 211 182 / 0.13) 1px, transparent 1px) 0 0 / 100% 28px,
+    linear-gradient(90deg, rgb(143 211 182 / 0.13) 1px, transparent 1px) 0 0 / 28px 100%;
+  mask-image: radial-gradient(closest-side, #000 40%, transparent);
+}
+.indiciu { position: relative; margin-top: 16px; color: var(--header-muted); font-size: 0.9375rem; text-align: center; }
+
+@media (max-width: 860px) {
+  .bord { grid-template-columns: 1fr; }
+  .plan { max-width: 560px; width: 100%; margin: 0 auto; }
+}
+@media (max-width: 700px) {
+  .bord { margin: -20px 0 20px; padding: 24px 0 28px; }
+  .plan::before { inset: -24px 0; }
+}

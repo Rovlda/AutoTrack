@@ -1,0 +1,8 @@
+.turometru { display: block; width: 100%; }
+.fundal, .valoare { fill: none; stroke-width: 9; stroke-linecap: round; }
+.fundal { stroke: rgb(143 211 182 / 0.18); }
+.valoare { stroke: var(--linie); transition: stroke-dasharray 0.9s cubic-bezier(0.22, 1, 0.36, 1); }
+.liniuta { stroke: var(--header-muted); stroke-width: 1.5; }
+.ac { transform-origin: 100px 100px; fill: var(--martor); transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1); }
+.ax { fill: var(--header-text); }
+.procent { fill: var(--header-text); font-size: 24px; font-weight: 700; font-variant-numeric: tabular-nums; }

@@ -1,2 +1,6 @@
-.notFound { max-width: 650px; margin: 0 auto; text-align: center; }
-.code { font-size: 3.5rem; font-weight: 800; color: var(--btn-border); margin-bottom: 12px; }
+.notFound { max-width: 820px; margin: 0 auto; }
+.scena { min-height: 500px; border-radius: 14px; }
+.code { font-size: 5rem; font-weight: 700; line-height: 1; }
+.notFound h2 { margin: 8px 0 4px; font-size: 1.75rem; }
+.notFound a { display: inline-block; margin-top: 20px; padding: 10px 18px; background: var(--header-text); color: var(--header-bg); border-radius: var(--radius-small); font-weight: 600; text-decoration: none; }
+.notFound a:hover { background: #cfe9dd; }

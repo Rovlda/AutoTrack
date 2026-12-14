@@ -41,3 +41,15 @@ Node installed on the computer.
   after the database starts.
 - Browser test: login, list, add, refresh on the detail page, logout, no console
   errors. `npm run lint` passed.
+
+## Interface redesign (after the stage)
+- Requested a more professional look instead of the red header, then a new layout
+  with illustrations and effects.
+- Claude wrote the new styles, the components `Bord`, `Turometru`, `Masina`,
+  `Filtre`, `Scena` and `CadruAuth`, the SVG drawings and the animations, and
+  added the `@fontsource/barlow` font. The demo account line was removed from the
+  login page; the accounts remain in README.
+- Verification: `npm run lint` and the Docker build passed. Browser tests covered
+  login, the filters, search without diacritics, add, toggle, delete, the light
+  and dark themes, widths from 320 to 1280 px without horizontal scroll, and
+  reduced motion.

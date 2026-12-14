@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link, Navigate, useNavigate } from "react-router-dom";
 import { useAuth } from "../auth/AuthContext.jsx";
+import CadruAuth from "../components/CadruAuth.jsx";
 import styles from "./AuthForm.module.css";
 
 const PAROLA_MIN = 8;
@@ -46,8 +47,7 @@ export default function RegisterPage() {
   }
 
   return (
-    <section className={`panel ${styles.wrap}`}>
-      <h2>Cont nou</h2>
+    <CadruAuth titlu="Cont nou" intro="Durează mai puțin de un minut.">
       <form className={styles.form} onSubmit={handleSubmit} noValidate>
         <label>
           Nume
@@ -81,6 +81,6 @@ export default function RegisterPage() {
       <p className={styles.alt}>
         Ai deja cont? <Link to="/login">Autentifică-te</Link>
       </p>
-    </section>
+    </CadruAuth>
   );
 }

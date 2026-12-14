@@ -556,3 +556,25 @@ on `/interventii/1` shows the same page, and the data is still there after
 | S12-R6 | package-lock.json committed for both projects | [backend/package-lock.json](https://github.com/Rovlda/AutoTrack/blob/a357eac77820f91675986251fef752be047bafc1/backend/package-lock.json), [frontend/package-lock.json](https://github.com/Rovlda/AutoTrack/blob/a357eac77820f91675986251fef752be047bafc1/frontend/package-lock.json) | repo file list |
 | S12-R7 | README Stage 12 section + AI log | [README.md](https://github.com/Rovlda/AutoTrack/blob/a357eac77820f91675986251fef752be047bafc1/README.md#stage-12-docker-compose), [ai-log/etapa-12.md](https://github.com/Rovlda/AutoTrack/blob/a357eac77820f91675986251fef752be047bafc1/ai-log/etapa-12.md) | read |
 | S12-R8 | commit "Stage 12" pushed | [Stage 12 commit](https://github.com/Rovlda/AutoTrack/commit/a357eac77820f91675986251fef752be047bafc1) | commit history |
+
+
+## Interface design
+The interface was redesigned after Stage 12. The routes, the API and the `data-testid`
+attributes are unchanged.
+
+- **Dashboard** (`Bord.jsx`): a greeting, a tachometer with the share of completed
+  interventions (`Turometru.jsx`) and a technical drawing of the car (`Masina.jsx`). Every
+  system on the drawing shows how many interventions it has; an amber light means that
+  something is still pending. Clicking a system filters the list.
+- **Filters** (`Filtre.jsx`): by system, by status and by text. The search ignores
+  diacritics, so `marsarier` finds `marșarier`.
+- **Feedback**: a short confirmation message after adding, completing or deleting.
+- **Illustrations** (`Scena.jsx`): an animated night drive on the login, register, about
+  and 404 pages. All the drawings are SVG and CSS made for this project, without external images.
+- **Detail page**: the system of the intervention is marked on the drawing of the car.
+- **Theme**: the colors are CSS variables in `index.css`, with light and dark values in one
+  place (`light-dark()`). Red is used only for delete and errors. The font is Barlow,
+  installed from `@fontsource/barlow`, so it works offline.
+- **Accessibility**: visible focus, labels for the icon buttons, and no animations when the
+  system asks for reduced motion (`prefers-reduced-motion`).
+- **Responsive**: two columns on desktop, one column under 700px.
